@@ -1702,7 +1702,7 @@
                 parts.push(`${String(secs).padStart(2, "0")}s`);
 
                 return {
-                    label: `Toss ko itni dair baqi: ${parts.join(" : ")}`,
+                    label: `Time left until toss: ${parts.join(" : ")}`,
                     badgeClass: "bg-amber-400/20 text-amber-200 border-amber-400/60"
                 };
             }
@@ -1710,12 +1710,12 @@
             const elapsedMins = Math.floor(Math.abs(diffMs) / 60000);
             if (elapsedMins <= 120) {
                 return {
-                    label: "Toss ka waqt shuru / Match jaari hai",
+                    label: "Toss window open / Match in progress",
                     badgeClass: "bg-emerald-500/25 text-emerald-200 border-emerald-400/60"
                 };
             }
             return {
-                label: "Toss / Match time guzar chuka hai",
+                label: "Toss / Match time has passed",
                 badgeClass: "bg-slate-800/90 text-slate-300 border-slate-600/60"
             };
         }
