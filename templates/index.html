@@ -318,7 +318,7 @@
                                     src="{{ url_for('static', filename='images/developer.png') }}"
                                     onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22 viewBox=%220 0 160 160%22><rect width=%22160%22 height=%22160%22 fill=%22%23064e3b%22/><circle cx=%2280%22 cy=%2258%22 r=%2228%22 fill=%22%23fde68a%22/><path d=%22M26 146c8-30 28-46 54-46s46 16 54 46%22 fill=%22%2310b981%22/></svg>';"
                                     alt="Raja Faraz Ahmed Turk"
-                                    class="w-full h-full object-cover object-top"
+                                    class="w-full h-full object-cover object-[50%_20%]"
                                 >
                             </div>
                             <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-display text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow">
@@ -801,7 +801,7 @@
                             id="editCaptainPreview"
                             src=""
                             alt="Captain Preview"
-                            class="w-14 h-14 rounded-full object-cover object-top border border-sky-400/50 bg-slate-800 shrink-0"
+                            class="w-14 h-14 rounded-full object-cover object-[50%_20%] border border-sky-400/50 bg-slate-800 shrink-0"
                         >
                         <input
                             id="edit_captain_image"
@@ -1042,7 +1042,7 @@
                                     id="editPlayerPreview_${i}"
                                     src="${resolveImg(pImg)}"
                                     alt="Player ${i}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-9 h-9 rounded-full object-cover object-[50%_20%] border border-slate-600 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <input
                                     type="file"
@@ -1130,7 +1130,7 @@
                         <img
                             src="${resolveImg(player.image)}"
                             alt="${escapeHtml(player.name)}"
-                            class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                            class="w-full h-full object-cover object-[50%_20%]" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                         >
                     </div>
                     <div class="w-full bg-white text-slate-950 py-1.5 px-2 text-center shadow">
@@ -1185,7 +1185,7 @@
                                 <img
                                     src="${resolveImg(team.captain_image)}"
                                     alt="${escapeHtml(team.captain_name)}"
-                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-11 h-11 rounded-full object-cover object-[50%_20%] border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="font-bold text-white text-sm truncate">${escapeHtml(team.team_name)}</p>
@@ -1287,7 +1287,7 @@
                                 <img
                                     src="${resolveImg(t.captain_image)}"
                                     alt="${escapeHtml(t.team_name)}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-9 h-9 rounded-full object-cover object-[50%_20%] border border-slate-600 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1367,7 +1367,7 @@
                                 <img
                                     src="${resolveImg(t.captain_image)}"
                                     alt="${escapeHtml(t.captain_name)}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-9 h-9 rounded-full object-cover object-[50%_20%] border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1460,7 +1460,7 @@
                             <img
                                 src="${resolveImg(m.team1_image)}"
                                 alt="${escapeHtml(m.team1_name)}"
-                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                class="w-14 h-14 rounded-full object-cover object-[50%_20%] border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                             >
                             <p class="mt-1.5 font-extrabold text-xs sm:text-sm text-white truncate max-w-full">
                                 ${escapeHtml(m.team1_name)}
@@ -1473,7 +1473,7 @@
                             <img
                                 src="${resolveImg(m.team2_image)}"
                                 alt="${escapeHtml(m.team2_name)}"
-                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                class="w-14 h-14 rounded-full object-cover object-[50%_20%] border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                             >
                             <p class="mt-1.5 font-extrabold text-xs sm:text-sm text-white truncate max-w-full">
                                 ${escapeHtml(m.team2_name)}
@@ -1567,7 +1567,7 @@
                                 <img
                                     src="${resolveImg(m.team1_image)}"
                                     alt="${escapeHtml(m.team1_name)}"
-                                    class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-full h-full object-cover object-[50%_20%]" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                             </div>
                             <h3 class="font-display mt-3.5 text-lg sm:text-2xl font-black uppercase tracking-wide text-white text-center">
@@ -1589,7 +1589,7 @@
                                 <img
                                     src="${resolveImg(m.team2_image)}"
                                     alt="${escapeHtml(m.team2_name)}"
-                                    class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-full h-full object-cover object-[50%_20%]" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                             </div>
                             <h3 class="font-display mt-3.5 text-lg sm:text-2xl font-black uppercase tracking-wide text-white text-center">
@@ -1639,7 +1639,7 @@
                                     <img
                                         src="${resolveImg(t.captain_image)}"
                                         alt="${escapeHtml(t.team_name)}"
-                                        class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                        class="w-9 h-9 rounded-full object-cover object-[50%_20%] border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                     >
                                     <div class="min-w-0">
                                         <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1687,7 +1687,7 @@
                                 <img
                                     src="${resolveImg(team.captain_image)}"
                                     alt="${escapeHtml(team.captain_name)}"
-                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                                    class="w-11 h-11 rounded-full object-cover object-[50%_20%] border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="font-bold text-white text-sm truncate">${escapeHtml(team.team_name)}</p>
