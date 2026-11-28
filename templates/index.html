@@ -490,91 +490,6 @@
                     </button>
                 </div>
             </section>
-           <!-- 4D. STAGE 2: TOURNAMENT RULES & REGULATIONS SCREEN (URDU) -->
-            <section id="rulesScreen" dir="rtl" class="hidden bg-gradient-to-br from-slate-900/95 via-emerald-950/90 to-slate-900/95 backdrop-blur-md border border-emerald-400/40 rounded-3xl p-5 sm:p-9 shadow-2xl space-y-6 text-right">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/25 pb-4">
-                    <div>
-                        <span class="inline-block text-xs font-extrabold px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
-                            مرحلہ 2 از 3 &bull; ٹورنامنٹ کے قواعد و ضوابط
-                        </span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white leading-snug">
-                            ٹورنامنٹ کے قواعد و ضوابط
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                            {{ tournament_title }} میں رجسٹریشن یا لائیو میچز دیکھنے سے پہلے تمام قواعد و ضوابط غور سے پڑھ لیں۔
-                        </p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">1. میچ اینٹری فیس (3000 روپے)</p>
-                        <p class="text-slate-300">
-                            میچ اینٹری فیس <strong class="text-white">3000</strong> روپے ہے جو اپنے پہلے میچ سے پہلے لازمی کلیئر کروائیں، ورنہ دوسرا میچ نہیں کھلایا جائے گا۔
-                        </p>
-                    </div>
-
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">2. امپائر کا فیصلہ حتمی ہے</p>
-                        <p class="text-slate-300">
-                            امپائر کا فیصلہ حتمی ہو گا اور کمیٹی اس بات کی پابند ہے کہ امپائر کا فیصلہ ہی حتمی رہے۔
-                        </p>
-                    </div>
-
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">3. لوکل کھلاڑیوں کی شرط</p>
-                        <p class="text-slate-300">
-                            یہ لوکل ٹورنامنٹ ہے، اپنے علاقے کے لوکل کھلاڑی ہی ساتھ لائیں، باہر سے کھلاڑی الاؤڈ نہیں ہیں۔
-                        </p>
-                    </div>
-
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">4. ٹیموں کی تعداد اور رجسٹریشن</p>
-                        <p class="text-slate-300">
-                            زیادہ سے زیادہ <strong class="text-white">{{ max_teams }}</strong> ٹیمیں باقاعدہ رجسٹر ہو سکتی ہیں اور ایک موبائل / واٹس ایپ نمبر پر صرف <strong class="text-white">ایک ہی ٹیم</strong> رجسٹر کرنے کی اجازت ہے۔
-                        </p>
-                    </div>
-
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">5. اسکواڈ اور فوٹو تصدیق</p>
-                        <p class="text-slate-300">
-                            ہر ٹیم کو درست ٹیم کا نام، کپتان کا نام، کپتان کی تصویر، شہر اور زیادہ سے زیادہ <strong class="text-white">{{ squad_count }}</strong> کھلاڑیوں کی تفصیلات (بیٹسمین، باؤلر، آل راؤنڈر) جمع کروانا لازمی ہے۔
-                        </p>
-                    </div>
-
-                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">6. اسٹیٹس، ویٹنگ لسٹ اور گروپس</p>
-                        <p class="text-slate-300">
-                            ٹیموں کا اسٹیٹس انتظامیہ کی جانب سے <strong class="text-white">WAIT</strong>، <strong class="text-white">REGISRD</strong> یا <strong class="text-white">CXL</strong> کیا جاتا ہے اور تصدیق شدہ ٹیموں کو ٹورنامنٹ گروپس میں شامل کیا جاتا ہے۔
-                        </p>
-                    </div>
-
-                    <div class="md:col-span-2 bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                        <p class="font-extrabold text-emerald-300 text-sm sm:text-base">7. گراؤنڈ پر حاضری اور نظم و ضبط</p>
-                        <p class="text-slate-300">
-                            ٹیمیں مقررہ وقت سے پہلے گراؤنڈ میں رپورٹ کریں۔ کھیل کے دوران نظم و ضبط، اسپورٹس مین اسپرٹ اور اخلاقیات کا خیال رکھنا ہر ٹیم اور کھلاڑی پر لازمی ہے۔
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                    <button
-                        type="button"
-                        onclick="goToOnboardingStage(1)"
-                        class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold border border-slate-600 cursor-pointer transition"
-                    >
-                        &rarr; ویلکم اسکرین پر جائیں
-                    </button>
-
-                    <button
-                        type="button"
-                        onclick="goToOnboardingStage(3)"
-                        class="w-full sm:w-auto min-w-[230px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base py-3.5 px-7 rounded-2xl shadow-xl cursor-pointer transition"
-                    >
-                        لائیو ڈیش بورڈ پر جائیں &larr;
-                    </button>
-                </div>
-            </section>
             <!-- 4E. STAGE 3: LIVE USER DASHBOARD -->
             <div id="liveUserDashboard" class="hidden space-y-6 sm:space-y-8">
                 <section class="bg-gradient-to-r from-emerald-950/90 via-slate-900/90 to-emerald-950/90 backdrop-blur-md p-6 sm:p-9 rounded-2xl border border-emerald-400/35 shadow-2xl text-center space-y-4">
@@ -1127,7 +1042,7 @@
                                     id="editPlayerPreview_${i}"
                                     src="${resolveImg(pImg)}"
                                     alt="Player ${i}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 bg-slate-800 shrink-0"
+                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <input
                                     type="file"
@@ -1175,7 +1090,16 @@
         }
 
         function resolveImg(imgPath) {
-            return imgPath ? `${STATIC_BASE}${imgPath}` : DEFAULT_AVATAR;
+            if (!imgPath) return DEFAULT_AVATAR;
+            const clean = String(imgPath).trim();
+            if (!clean) return DEFAULT_AVATAR;
+            if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:") || clean.startsWith("/")) {
+                return clean;
+            }
+            if (clean.startsWith("static/")) {
+                return "/" + clean;
+            }
+            return `${STATIC_BASE}${clean}`;
         }
 
         function statusBadgeHtml(status) {
@@ -1206,7 +1130,7 @@
                         <img
                             src="${resolveImg(player.image)}"
                             alt="${escapeHtml(player.name)}"
-                            class="w-full h-full object-cover object-top"
+                            class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                         >
                     </div>
                     <div class="w-full bg-white text-slate-950 py-1.5 px-2 text-center shadow">
@@ -1261,7 +1185,7 @@
                                 <img
                                     src="${resolveImg(team.captain_image)}"
                                     alt="${escapeHtml(team.captain_name)}"
-                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0"
+                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="font-bold text-white text-sm truncate">${escapeHtml(team.team_name)}</p>
@@ -1363,7 +1287,7 @@
                                 <img
                                     src="${resolveImg(t.captain_image)}"
                                     alt="${escapeHtml(t.team_name)}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 shrink-0"
+                                    class="w-9 h-9 rounded-full object-cover object-top border border-slate-600 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1443,7 +1367,7 @@
                                 <img
                                     src="${resolveImg(t.captain_image)}"
                                     alt="${escapeHtml(t.captain_name)}"
-                                    class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0"
+                                    class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1536,7 +1460,7 @@
                             <img
                                 src="${resolveImg(m.team1_image)}"
                                 alt="${escapeHtml(m.team1_name)}"
-                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800"
+                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                             >
                             <p class="mt-1.5 font-extrabold text-xs sm:text-sm text-white truncate max-w-full">
                                 ${escapeHtml(m.team1_name)}
@@ -1549,7 +1473,7 @@
                             <img
                                 src="${resolveImg(m.team2_image)}"
                                 alt="${escapeHtml(m.team2_name)}"
-                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800"
+                                class="w-14 h-14 rounded-full object-cover object-top border-2 border-emerald-400/60 bg-slate-800" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                             >
                             <p class="mt-1.5 font-extrabold text-xs sm:text-sm text-white truncate max-w-full">
                                 ${escapeHtml(m.team2_name)}
@@ -1643,7 +1567,7 @@
                                 <img
                                     src="${resolveImg(m.team1_image)}"
                                     alt="${escapeHtml(m.team1_name)}"
-                                    class="w-full h-full object-cover object-top"
+                                    class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                             </div>
                             <h3 class="font-display mt-3.5 text-lg sm:text-2xl font-black uppercase tracking-wide text-white text-center">
@@ -1665,7 +1589,7 @@
                                 <img
                                     src="${resolveImg(m.team2_image)}"
                                     alt="${escapeHtml(m.team2_name)}"
-                                    class="w-full h-full object-cover object-top"
+                                    class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                             </div>
                             <h3 class="font-display mt-3.5 text-lg sm:text-2xl font-black uppercase tracking-wide text-white text-center">
@@ -1715,7 +1639,7 @@
                                     <img
                                         src="${resolveImg(t.captain_image)}"
                                         alt="${escapeHtml(t.team_name)}"
-                                        class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0"
+                                        class="w-9 h-9 rounded-full object-cover object-top border border-emerald-400/50 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                     >
                                     <div class="min-w-0">
                                         <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(t.team_name)}</p>
@@ -1763,7 +1687,7 @@
                                 <img
                                     src="${resolveImg(team.captain_image)}"
                                     alt="${escapeHtml(team.captain_name)}"
-                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0"
+                                    class="w-11 h-11 rounded-full object-cover object-top border border-emerald-400/60 bg-slate-800 shrink-0" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                                 >
                                 <div class="min-w-0">
                                     <p class="font-bold text-white text-sm truncate">${escapeHtml(team.team_name)}</p>
