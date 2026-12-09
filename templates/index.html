@@ -1053,7 +1053,7 @@
                                     name="edit_player_image_${i}"
                                     accept="image/*"
                                     onchange="previewFile(this, 'editPlayerPreview_${i}')"
-                                    class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-slate-100 hover:file:bg-slate-600 cursor-pointer"
+                                    class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-slate-700 file:text-slate-100 hover:file:bg-slate-600 cursor-pointer"
                                 >
                             </div>
                         </div>
@@ -1352,31 +1352,86 @@
         const PENDING_GROUP_SELECTIONS = {};
         const GROUP_SCROLL_POSITIONS = {};
         let IS_USER_INTERACTING_WITH_GROUPS = false;
+        let IS_GROUP_DROPDOWN_OPEN = false;
+        let HAS_DEFERRED_GROUP_SYNC = false;
         let GROUP_INTERACT_RELEASE_TIMER = null;
+        let ACTIVE_GROUP_SELECT_GID = null;
 
-        function markGroupInteraction(pauseMs = 15000) {
+        function isAnyGroupSelectFocused() {
+            const grid = document.getElementById("adminGroupsGrid");
+            const activeEl = document.activeElement;
+            return Boolean(grid && activeEl && grid.contains(activeEl) && activeEl.matches("[data-group-select]"));
+        }
+
+        function isGroupInteractionLocked() {
+            return Boolean(IS_GROUP_DROPDOWN_OPEN || IS_USER_INTERACTING_WITH_GROUPS || isAnyGroupSelectFocused());
+        }
+
+        function markGroupInteraction(pauseMs = 30000, keepDropdownOpen = null) {
+            if (typeof keepDropdownOpen === "boolean") {
+                IS_GROUP_DROPDOWN_OPEN = keepDropdownOpen;
+            }
             IS_USER_INTERACTING_WITH_GROUPS = true;
             if (GROUP_INTERACT_RELEASE_TIMER) {
                 clearTimeout(GROUP_INTERACT_RELEASE_TIMER);
             }
+            const effectiveMs = IS_GROUP_DROPDOWN_OPEN ? Math.max(pauseMs, 45000) : pauseMs;
             GROUP_INTERACT_RELEASE_TIMER = setTimeout(() => {
+                if (!isAnyGroupSelectFocused()) {
+                    IS_GROUP_DROPDOWN_OPEN = false;
+                    IS_USER_INTERACTING_WITH_GROUPS = false;
+                    ACTIVE_GROUP_SELECT_GID = null;
+                    if (HAS_DEFERRED_GROUP_SYNC) {
+                        HAS_DEFERRED_GROUP_SYNC = false;
+                        renderAdminGroups(true);
+                    }
+                }
+            }, effectiveMs);
+        }
+
+        function releaseGroupInteraction(delayMs = 4000, forceUnlock = false) {
+            if (forceUnlock) {
+                IS_GROUP_DROPDOWN_OPEN = false;
                 IS_USER_INTERACTING_WITH_GROUPS = false;
-            }, pauseMs);
+                ACTIVE_GROUP_SELECT_GID = null;
+                if (GROUP_INTERACT_RELEASE_TIMER) {
+                    clearTimeout(GROUP_INTERACT_RELEASE_TIMER);
+                    GROUP_INTERACT_RELEASE_TIMER = null;
+                }
+                if (HAS_DEFERRED_GROUP_SYNC) {
+                    HAS_DEFERRED_GROUP_SYNC = false;
+                    renderAdminGroups(true);
+                }
+                return;
+            }
+            IS_GROUP_DROPDOWN_OPEN = false;
+            if (GROUP_INTERACT_RELEASE_TIMER) {
+                clearTimeout(GROUP_INTERACT_RELEASE_TIMER);
+            }
+            GROUP_INTERACT_RELEASE_TIMER = setTimeout(() => {
+                if (!isAnyGroupSelectFocused()) {
+                    IS_USER_INTERACTING_WITH_GROUPS = false;
+                    ACTIVE_GROUP_SELECT_GID = null;
+                    if (HAS_DEFERRED_GROUP_SYNC) {
+                        HAS_DEFERRED_GROUP_SYNC = false;
+                        renderAdminGroups(true);
+                    }
+                }
+            }, delayMs);
         }
 
         function captureGroupUIState() {
             const grid = document.getElementById("adminGroupsGrid");
             if (!grid) return;
 
-            const activeEl = document.activeElement;
-            if (activeEl && grid.contains(activeEl)) {
-                markGroupInteraction(15000);
+            if (isAnyGroupSelectFocused()) {
+                markGroupInteraction(35000, true);
             }
 
             grid.querySelectorAll("[data-group-select]").forEach((sel) => {
                 const gid = sel.getAttribute("data-group-select");
-                if (sel.value) {
-                    PENDING_GROUP_SELECTIONS[gid] = sel.value;
+                if (sel.value !== undefined && sel.value !== null && sel.value !== "") {
+                    PENDING_GROUP_SELECTIONS[gid] = String(sel.value);
                 }
             });
 
@@ -1406,11 +1461,17 @@
             });
         }
 
-        function renderAdminGroups() {
+        function renderAdminGroups(forceRender = false) {
             const grid = document.getElementById("adminGroupsGrid");
             if (!grid) return;
 
             captureGroupUIState();
+
+            if (!forceRender && isGroupInteractionLocked() && grid.children.length > 0) {
+                HAS_DEFERRED_GROUP_SYNC = true;
+                restoreGroupUIState();
+                return;
+            }
 
             const selectableTeams = TEAMS_DATA.filter((t) => t.status !== "CXL");
 
@@ -1440,7 +1501,7 @@
                                     <p class="text-[11px] text-emerald-300 truncate">${escapeHtml(t.status)}</p>
                                 </div>
                             </div>
-                            <form method="POST" action="/admin/group/remove-team/${t.id}" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; markGroupInteraction(2000);">
+                            <form method="POST" action="/admin/group/remove-team/${t.id}" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; releaseGroupInteraction(1500, true);">
                                 <button
                                     type="submit"
                                     class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 cursor-pointer"
@@ -1453,7 +1514,7 @@
                     : `<p class="text-xs text-slate-400 py-2">No teams in this group yet.</p>`;
 
                 return `
-                    <div class="bg-slate-950/85 border border-emerald-400/25 rounded-2xl p-4 space-y-3" onpointerdown="markGroupInteraction(15000)" onkeydown="markGroupInteraction(15000)">
+                    <div class="bg-slate-950/85 border border-emerald-400/25 rounded-2xl p-4 space-y-3" onpointerdown="markGroupInteraction(25000)" onkeydown="markGroupInteraction(25000)">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                             <h3 class="text-base font-extrabold text-emerald-300">${escapeHtml(grp.name)}</h3>
                             <span class="text-xs font-bold bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full">
@@ -1461,28 +1522,30 @@
                             </span>
                         </div>
 
-                        <form method="POST" action="/admin/group/${grp.id}/add-team" class="flex items-center gap-2" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; markGroupInteraction(2000);">
+                        <form method="POST" action="/admin/group/${grp.id}/add-team" class="flex items-center gap-2" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; releaseGroupInteraction(1500, true);">
                             <select
                                 name="team_id"
                                 data-group-select="${gid}"
                                 required
-                                onfocus="markGroupInteraction(20000)"
-                                onmousedown="markGroupInteraction(20000)"
-                                onchange="PENDING_GROUP_SELECTIONS['${gid}'] = this.value; markGroupInteraction(15000);"
-                                onblur="markGroupInteraction(3000)"
+                                onfocus="ACTIVE_GROUP_SELECT_GID='${gid}'; markGroupInteraction(45000, true);"
+                                onmousedown="ACTIVE_GROUP_SELECT_GID='${gid}'; markGroupInteraction(45000, true);"
+                                onclick="ACTIVE_GROUP_SELECT_GID='${gid}'; markGroupInteraction(45000, true);"
+                                onchange="PENDING_GROUP_SELECTIONS['${gid}'] = String(this.value); markGroupInteraction(30000, false);"
+                                onblur="releaseGroupInteraction(6000, false);"
                                 class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-400"
                             >
                                 ${optionsHtml}
                             </select>
                             <button
                                 type="submit"
+                                onmousedown="releaseGroupInteraction(1500, true);"
                                 class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer"
                             >
                                 Add Team
                             </button>
                         </form>
 
-                        <div data-group-scroll="${gid}" onscroll="GROUP_SCROLL_POSITIONS['${gid}'] = this.scrollTop; markGroupInteraction(8000);" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        <div data-group-scroll="${gid}" onscroll="GROUP_SCROLL_POSITIONS['${gid}'] = this.scrollTop; markGroupInteraction(15000);" class="space-y-2 max-h-56 overflow-y-auto pr-1">
                             ${assignedHtml}
                         </div>
                     </div>
@@ -2184,11 +2247,11 @@
         }
 
         // 7F. Live Polling & Initialization
-        function refreshAllUI() {
+        function refreshAllUI(forceGroups = false) {
             if (IS_ADMIN) {
                 renderAdminPool();
                 renderSideStatusList();
-                renderAdminGroups();
+                renderAdminGroups(forceGroups);
                 syncMatchTeamSelects();
                 renderAdminMatches();
             } else {
@@ -2197,16 +2260,12 @@
         }
 
         async function pollLiveData() {
-            if (IS_ADMIN && IS_USER_INTERACTING_WITH_GROUPS) {
-                return;
-            }
+            const groupsLocked = IS_ADMIN && isGroupInteractionLocked();
             try {
                 const res = await fetch("/api/live-teams", { cache: "no-store" });
                 if (!res.ok) return;
                 const data = await res.json();
-                if (IS_ADMIN && IS_USER_INTERACTING_WITH_GROUPS) {
-                    return;
-                }
+
                 const prevLen = MATCHES_DATA.length;
                 TEAMS_DATA = data.teams || [];
                 GROUPS_DATA = data.groups || [];
@@ -2234,14 +2293,24 @@
                     pubBadge.textContent = `${data.total} / ${data.max_teams}`;
                 }
 
-                refreshAllUI();
+                if (groupsLocked) {
+                    HAS_DEFERRED_GROUP_SYNC = true;
+                    renderAdminPool();
+                    renderSideStatusList();
+                    captureGroupUIState();
+                    restoreGroupUIState();
+                    syncMatchTeamSelects();
+                    renderAdminMatches();
+                } else {
+                    refreshAllUI(false);
+                }
             } catch (e) {
                 // Ignore transient network hiccups during live polling
             }
         }
 
         window.addEventListener("DOMContentLoaded", function () {
-            refreshAllUI();
+            refreshAllUI(true);
             if (!IS_ADMIN) {
                 goToOnboardingStage(OPEN_REG_MODAL ? 3 : 1);
             }
