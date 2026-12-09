@@ -1349,16 +1349,78 @@
             }).join("");
         }
 
+        const PENDING_GROUP_SELECTIONS = {};
+        const GROUP_SCROLL_POSITIONS = {};
+        let IS_USER_INTERACTING_WITH_GROUPS = false;
+        let GROUP_INTERACT_RELEASE_TIMER = null;
+
+        function markGroupInteraction(pauseMs = 15000) {
+            IS_USER_INTERACTING_WITH_GROUPS = true;
+            if (GROUP_INTERACT_RELEASE_TIMER) {
+                clearTimeout(GROUP_INTERACT_RELEASE_TIMER);
+            }
+            GROUP_INTERACT_RELEASE_TIMER = setTimeout(() => {
+                IS_USER_INTERACTING_WITH_GROUPS = false;
+            }, pauseMs);
+        }
+
+        function captureGroupUIState() {
+            const grid = document.getElementById("adminGroupsGrid");
+            if (!grid) return;
+
+            const activeEl = document.activeElement;
+            if (activeEl && grid.contains(activeEl)) {
+                markGroupInteraction(15000);
+            }
+
+            grid.querySelectorAll("[data-group-select]").forEach((sel) => {
+                const gid = sel.getAttribute("data-group-select");
+                if (sel.value) {
+                    PENDING_GROUP_SELECTIONS[gid] = sel.value;
+                }
+            });
+
+            grid.querySelectorAll("[data-group-scroll]").forEach((box) => {
+                const gid = box.getAttribute("data-group-scroll");
+                GROUP_SCROLL_POSITIONS[gid] = box.scrollTop;
+            });
+        }
+
+        function restoreGroupUIState() {
+            const grid = document.getElementById("adminGroupsGrid");
+            if (!grid) return;
+
+            grid.querySelectorAll("[data-group-select]").forEach((sel) => {
+                const gid = sel.getAttribute("data-group-select");
+                const savedVal = PENDING_GROUP_SELECTIONS[gid];
+                if (savedVal && Array.from(sel.options).some((opt) => opt.value === String(savedVal))) {
+                    sel.value = String(savedVal);
+                }
+            });
+
+            grid.querySelectorAll("[data-group-scroll]").forEach((box) => {
+                const gid = box.getAttribute("data-group-scroll");
+                if (typeof GROUP_SCROLL_POSITIONS[gid] === "number") {
+                    box.scrollTop = GROUP_SCROLL_POSITIONS[gid];
+                }
+            });
+        }
+
         function renderAdminGroups() {
             const grid = document.getElementById("adminGroupsGrid");
             if (!grid) return;
 
+            captureGroupUIState();
+
             const selectableTeams = TEAMS_DATA.filter((t) => t.status !== "CXL");
 
             grid.innerHTML = GROUPS_DATA.map((grp) => {
+                const gid = String(grp.id);
+                const selectedVal = PENDING_GROUP_SELECTIONS[gid] || "";
+
                 const optionsHtml = selectableTeams.length
                     ? selectableTeams.map((t) => `
-                        <option value="${t.id}">
+                        <option value="${t.id}" ${String(t.id) === String(selectedVal) ? "selected" : ""}>
                             ${escapeHtml(t.team_name)} (${escapeHtml(t.status)})
                         </option>
                     `).join("")
@@ -1378,7 +1440,7 @@
                                     <p class="text-[11px] text-emerald-300 truncate">${escapeHtml(t.status)}</p>
                                 </div>
                             </div>
-                            <form method="POST" action="/admin/group/remove-team/${t.id}">
+                            <form method="POST" action="/admin/group/remove-team/${t.id}" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; markGroupInteraction(2000);">
                                 <button
                                     type="submit"
                                     class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 cursor-pointer"
@@ -1391,7 +1453,7 @@
                     : `<p class="text-xs text-slate-400 py-2">No teams in this group yet.</p>`;
 
                 return `
-                    <div class="bg-slate-950/85 border border-emerald-400/25 rounded-2xl p-4 space-y-3">
+                    <div class="bg-slate-950/85 border border-emerald-400/25 rounded-2xl p-4 space-y-3" onpointerdown="markGroupInteraction(15000)" onkeydown="markGroupInteraction(15000)">
                         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                             <h3 class="text-base font-extrabold text-emerald-300">${escapeHtml(grp.name)}</h3>
                             <span class="text-xs font-bold bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full">
@@ -1399,11 +1461,16 @@
                             </span>
                         </div>
 
-                        <form method="POST" action="/admin/group/${grp.id}/add-team" class="flex items-center gap-2">
+                        <form method="POST" action="/admin/group/${grp.id}/add-team" class="flex items-center gap-2" onsubmit="delete PENDING_GROUP_SELECTIONS['${gid}']; markGroupInteraction(2000);">
                             <select
                                 name="team_id"
+                                data-group-select="${gid}"
                                 required
-                                class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-400"
+                                onfocus="markGroupInteraction(20000)"
+                                onmousedown="markGroupInteraction(20000)"
+                                onchange="PENDING_GROUP_SELECTIONS['${gid}'] = this.value; markGroupInteraction(15000);"
+                                onblur="markGroupInteraction(3000)"
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-400"
                             >
                                 ${optionsHtml}
                             </select>
@@ -1415,12 +1482,14 @@
                             </button>
                         </form>
 
-                        <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        <div data-group-scroll="${gid}" onscroll="GROUP_SCROLL_POSITIONS['${gid}'] = this.scrollTop; markGroupInteraction(8000);" class="space-y-2 max-h-56 overflow-y-auto pr-1">
                             ${assignedHtml}
                         </div>
                     </div>
                 `;
             }).join("");
+
+            restoreGroupUIState();
         }
 
         function syncMatchTeamSelects() {
@@ -1665,17 +1734,19 @@
 
             let hours = 0;
             let minutes = 0;
+            let seconds = 0;
             if (tStr) {
-                const tMatch = tStr.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+                const tMatch = tStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?$/i);
                 if (tMatch) {
                     hours = parseInt(tMatch[1], 10);
                     minutes = parseInt(tMatch[2], 10);
-                    const mer = (tMatch[3] || "").toUpperCase();
+                    seconds = tMatch[3] ? parseInt(tMatch[3], 10) : 0;
+                    const mer = (tMatch[4] || "").toUpperCase();
                     if (mer === "PM" && hours < 12) hours += 12;
                     if (mer === "AM" && hours === 12) hours = 0;
                 }
             }
-            const target = new Date(year, month, day, hours, minutes, 0, 0);
+            const target = new Date(year, month, day, hours, minutes, seconds, 0);
             return Number.isNaN(target.getTime()) ? null : target;
         }
 
@@ -2126,10 +2197,16 @@
         }
 
         async function pollLiveData() {
+            if (IS_ADMIN && IS_USER_INTERACTING_WITH_GROUPS) {
+                return;
+            }
             try {
                 const res = await fetch("/api/live-teams", { cache: "no-store" });
                 if (!res.ok) return;
                 const data = await res.json();
+                if (IS_ADMIN && IS_USER_INTERACTING_WITH_GROUPS) {
+                    return;
+                }
                 const prevLen = MATCHES_DATA.length;
                 TEAMS_DATA = data.teams || [];
                 GROUPS_DATA = data.groups || [];
